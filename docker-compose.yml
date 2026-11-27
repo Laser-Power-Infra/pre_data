@@ -1,0 +1,21 @@
+services:
+  sfg-automation:
+    # build: .
+    image: ghcr.io/laser-power-infra/sfg-automation:${APP_VERSION:-latest}
+    container_name: sfg-automation
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Kolkata
+    ports:
+      - "8090:8090"
+    init: true
+    restart: unless-stopped
+    # A sync in flight (up to 30 min) is cut short on restart; the next run reloads everything.
+    stop_grace_period: 30s
+    networks:
+      - infra
+
+networks:
+  infra:
+    external: true
