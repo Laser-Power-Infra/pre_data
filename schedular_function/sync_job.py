@@ -40,15 +40,21 @@ def run_sfg_sync():
         if not token:
             return {"success": False, "job": JOB, "startedAt": started_at, "elapsedMs": 0,
                     "error": "no SFG token (set SFG_TOKEN env or super-auth-token in .env)"}
-        env = {**os.environ, "SFG_TOKEN": token}
-        p = subprocess.run([sys.executable, "refresh.py"], cwd=ROOT, env=env,
-                           capture_output=True, text=True)
+        # PYTHONUNBUFFERED so each step's prints flush live through the pipe.
+        env = {**os.environ, "SFG_TOKEN": token, "PYTHONUNBUFFERED": "1"}
+        p = subprocess.Popen([sys.executable, "refresh.py"], cwd=ROOT, env=env,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True, bufsize=1)
+        lines = []
+        for line in p.stdout:
+            print(line, end="", flush=True)   # -> uvicorn/container logs, live
+            lines.append(line.rstrip("\n"))
+        rc = p.wait()
         elapsed = round((time.monotonic() - started) * 1000)
-        lines = p.stdout.strip().splitlines()
         mirrored = next((ln.strip() for ln in lines if ln.startswith("Mirrored")), "")
-        return {"success": p.returncode == 0, "job": JOB, "startedAt": started_at,
+        return {"success": rc == 0, "job": JOB, "startedAt": started_at,
                 "elapsedMs": elapsed,
-                "steps": {"returncode": p.returncode, "mirrored": mirrored,
+                "steps": {"returncode": rc, "mirrored": mirrored,
                           "tail": "\n".join(lines[-12:])}}
     finally:
         _lock.release()
