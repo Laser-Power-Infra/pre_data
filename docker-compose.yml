@@ -3,6 +3,11 @@ services:
     # build: .
     image: ghcr.io/laser-power-infra/sfg-automation:${APP_VERSION:-latest}
     container_name: sfg-automation
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
     env_file:
       - .env
     environment:
