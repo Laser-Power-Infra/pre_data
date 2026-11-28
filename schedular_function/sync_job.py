@@ -22,11 +22,10 @@ class JobAlreadyRunningError(Exception):
 
 
 def _token():
-    """SFG login token: env SFG_TOKEN first, then .env's super-auth-token."""
-    tok = os.environ.get("SFG_TOKEN")
-    if tok:
-        return tok.strip()
-    return (dotenv_values(os.path.join(ROOT, ".env")).get("super-auth-token") or "").strip()
+    """SFG login token: process env SFG_TOKEN, then .env (SFG_TOKEN, then super-auth-token)."""
+    env = dotenv_values(os.path.join(ROOT, ".env"))
+    tok = os.environ.get("SFG_TOKEN") or env.get("SFG_TOKEN") or env.get("super-auth-token")
+    return (tok or "").strip()
 
 
 def run_sfg_sync():

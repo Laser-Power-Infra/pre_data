@@ -46,7 +46,8 @@ curl -X POST -H "x-api-key: $SFG_SYNC_API_KEY" http://127.0.0.1:8090/api/schedul
 ```
 
 ## The SFG token
-`refresh.py` needs a live SFG login token to fetch. `run_sfg_sync()` takes it from env
-`SFG_TOKEN`, else `super-auth-token` in `.env`. **SFG tokens expire quickly** — for a scheduled
+`refresh.py` needs a live SFG login token to fetch. `run_sfg_sync()` reads it from the
+process env `SFG_TOKEN`, else `SFG_TOKEN` in `.env`, else `super-auth-token` in `.env` —
+so just put `SFG_TOKEN=<token>` in `.env`. **SFG tokens expire quickly** — for a scheduled
 job that token must be a long-lived/service token, or kept fresh, or the protected endpoints
 return 401 and only the already-public tables refresh.
