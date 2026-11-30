@@ -74,6 +74,23 @@ def index():
         r["url"] = "/" + r["table_name"]
     return {"schema": SCHEMA, "count": len(rows), "tables": rows}
 
+def _cached(path):
+    """Return the stored body for a non-tabular endpoint mirrored into sfg.json_cache."""
+    rows = query("SELECT data FROM sfg.json_cache WHERE path=%s", (path,))
+    if not rows:
+        raise HTTPException(status_code=404, detail=f"No cached data for {path}")
+    return rows[0]["data"]
+
+# Non-tabular endpoints mirrored from the main app (see load_json_cache.py). Declared
+# before /{table} so /load-splits isn't matched as a table name.
+@app.get("/load-splits")
+def load_splits():
+    return _cached("/load-splits")
+
+@app.get("/ed-prod/sums")
+def ed_prod_sums():
+    return _cached("/ed-prod/sums")
+
 @app.get("/{table}")
 def get_table(table: str,
               limit: int = Query(1000, ge=1, le=100000),
