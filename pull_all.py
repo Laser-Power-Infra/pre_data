@@ -15,6 +15,13 @@ def wanted_paths():
         return [r["endpoint"] for r in csv.DictReader(f)
                 if r["verdict"] in ("EXPOSED", "protected")]
 
+# Grid-production sheet: not in the audit list, pulled as a fixed id -> clean table name.
+# shortcut: sheet id hardcoded; if the grid's sheet id changes on the main app, update it here.
+EXTRA = {"/workongrid-sheet/vWFrNDH5": "grid_production",
+         "/workongrid-sheet/jTNJBPz8": "store_issue",
+         "/workongrid-sheet/kFQrUwQ6": "transfer",
+         "/workongrid-sheet/VcITiYr8": "breakdown"}
+
 def rows_of(j):
     """Return a list-of-dicts if the JSON clearly holds tabular rows, else None."""
     if isinstance(j, dict):
@@ -29,8 +36,8 @@ def main():
         sys.exit("ERROR: SFG_TOKEN not set. Protected endpoints need it; aborting so no "
                  "auth-error pages get saved as data. Set it and re-run.")
     headers = {"x-auth-token": token}
-    for path in wanted_paths():
-        name = path.strip("/").replace("/", "_")
+    targets = [(p, p.strip("/").replace("/", "_")) for p in wanted_paths()] + list(EXTRA.items())
+    for path, name in targets:
         try:
             r = requests.get(BASE + path, headers=headers, timeout=60)
             r.raise_for_status()
