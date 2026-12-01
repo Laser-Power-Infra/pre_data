@@ -23,6 +23,14 @@ from dotenv import load_dotenv
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 SCHEMA = "sfg"
 
+# Kept in the DB but NOT served over the API (individual-employee data).
+# shortcut: explicit denylist; if employee tables churn, switch to a prefix/marker rule.
+HIDDEN = frozenset({
+    "oracle_emp_punch_hist", "oracle_e446045b", "oracle_f0e2d745", "oracle_1151486d",
+    "oracle_b9d89f11", "oracle_emp_allocation", "oracle_emp_allocation_hist",
+    "oracle_hr_emp_shift_plan", "oracle_1e14fd93", "feed_team_manpower", "khg_roster",
+})
+
 url = os.environ.get("DATABASE_URL")
 if not url:
     raise SystemExit("DATABASE_URL not set (put it in .env).")
@@ -54,7 +62,7 @@ def known_tables():
     if time.monotonic() - _tables_cache["at"] > 60:
         rows = query("SELECT table_name FROM information_schema.tables WHERE table_schema=%s",
                      (SCHEMA,))
-        _tables_cache.update(at=time.monotonic(), set={r["table_name"] for r in rows})
+        _tables_cache.update(at=time.monotonic(), set={r["table_name"] for r in rows} - HIDDEN)
     return _tables_cache["set"]
 
 @app.get("/")
@@ -69,7 +77,8 @@ def index():
                WHERE table_name = t.table_name ORDER BY loaded_at DESC LIMIT 1
            ) s ON true
            WHERE t.table_schema = %s AND t.table_name <> 'sync_log'
-           ORDER BY t.table_name""", (SCHEMA,))
+                 AND t.table_name <> ALL(%s)
+           ORDER BY t.table_name""", (SCHEMA, list(HIDDEN)))
     for r in rows:
         r["url"] = "/" + r["table_name"]
     return {"schema": SCHEMA, "count": len(rows), "tables": rows}
