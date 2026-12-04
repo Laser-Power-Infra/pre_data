@@ -26,7 +26,8 @@ SCHEMA = "sfg"
 # Kept in the DB but NOT served over the API (individual-employee data).
 # shortcut: explicit denylist; if employee tables churn, switch to a prefix/marker rule.
 HIDDEN = frozenset({
-    # "oracle_emp_punch_hist", "oracle_e446045b", "oracle_f0e2d745", "oracle_1151486d",
+    # "oracle_emp_punch_hist", "oracle_e446045b", "oracle_f0e2d745", 
+    "oracle_1151486d",
     # "oracle_b9d89f11",
     #   "oracle_emp_allocation",
     #     "oracle_emp_allocation_hist",
