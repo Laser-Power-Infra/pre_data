@@ -31,6 +31,7 @@ NAMES = {
     "feed_mc_status_inputs": "Feed: MC Status Inputs",
     "request-for-offer": "Requests: For Offer", "request-prod-order": "Requests: Prod Order",
     "request-po-approval": "Requests: PO Approval", "req-mc-erp-date": "Requests: MC ERP Date",
+    "transporter_master": "Transporter Master",
 }
 
 def best_rows(j):

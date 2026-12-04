@@ -16,8 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # Pulls first, then the data pipeline (CSV + DB) so nothing blocks the sync,
 # then the legacy charts last (analyze/build_dashboard are the most fragile).
 STEPS = ["pull_all.py", "pull_oracle.py", "pull_feed.py", "pull_input.py", "pull_ppt.py",
-         "pull_requests.py", "gen_tables.py", "load_db.py", "load_json_cache.py",
-         "analyze.py", "build_dashboard.py"]
+         "pull_requests.py", "pull_transporters.py", "gen_tables.py", "load_db.py",
+         "load_json_cache.py", "analyze.py", "build_dashboard.py"]
 
 def main():
     token = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("SFG_TOKEN", "")
